@@ -1,5 +1,6 @@
 using FluentValidation;
 using MachineStats.Web.Mapping;
+using MachineStats.Web.Models;
 using MachineStats.Web.Services;
 using MachineStats.Web.Validation;
 using NodaTime;
