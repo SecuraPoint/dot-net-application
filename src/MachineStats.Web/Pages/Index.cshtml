@@ -1,0 +1,84 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Machine Sensor Statistics";
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">Trivy SCA demo</p>
+        <h1>Machine Sensor Statistics</h1>
+        <p class="subtitle">
+            Mocked machine data, NuGet dependencies and a lock file ready workflow for vulnerability scanning with Trivy.
+        </p>
+    </div>
+    <form method="get" class="time-window-form">
+        <label for="hours">Time window</label>
+        <div>
+            <input id="hours" type="number" min="1" max="168" name="hours" value="@Model.Dashboard.Hours" />
+            <button type="submit">Refresh</button>
+        </div>
+        <span>1 to 168 hours</span>
+    </form>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.Dashboard.Warning))
+{
+    <div class="warning">@Model.Dashboard.Warning The dashboard was reset to 24 hours.</div>
+}
+
+<section class="kpi-grid" aria-label="Fleet statistics">
+    <article class="kpi-card">
+        <span>Machines</span>
+        <strong>@Model.Dashboard.MachineCount</strong>
+    </article>
+    <article class="kpi-card">
+        <span>Sensor readings</span>
+        <strong>@Model.Dashboard.TotalSensorReadings</strong>
+    </article>
+    <article class="kpi-card">
+        <span>Fleet avg temp</span>
+        <strong>@Model.Dashboard.FleetAverageTemperatureCelsius.ToString("0.0") °C</strong>
+    </article>
+    <article class="kpi-card">
+        <span>Fleet avg vibration</span>
+        <strong>@Model.Dashboard.FleetAverageVibrationMillimetersPerSecond.ToString("0.0") mm/s</strong>
+    </article>
+    <article class="kpi-card">
+        <span>Fleet avg energy</span>
+        <strong>@Model.Dashboard.FleetAverageEnergyKilowatts.ToString("0.0") kW</strong>
+    </article>
+</section>
+
+<section class="machine-grid" aria-label="Machine details">
+    @foreach (var machine in Model.Dashboard.Machines)
+    {
+        <article class="machine-card status-@machine.Status.ToLowerInvariant()">
+            <div class="machine-card-header">
+                <div>
+                    <h2>@machine.Name</h2>
+                    <p>@machine.Id · @machine.ProductionLine · @machine.Location</p>
+                </div>
+                <span class="status-pill">@machine.Status</span>
+            </div>
+            <dl>
+                <div><dt>Avg temp</dt><dd>@machine.AverageTemperatureCelsius.ToString("0.0") °C</dd></div>
+                <div><dt>Temp std dev</dt><dd>@machine.TemperatureStandardDeviation.ToString("0.0")</dd></div>
+                <div><dt>Avg vibration</dt><dd>@machine.AverageVibrationMillimetersPerSecond.ToString("0.0") mm/s</dd></div>
+                <div><dt>Peak vibration</dt><dd>@machine.PeakVibrationMillimetersPerSecond.ToString("0.0") mm/s</dd></div>
+                <div><dt>Avg energy</dt><dd>@machine.AverageEnergyKilowatts.ToString("0.0") kW</dd></div>
+                <div><dt>Avg pressure</dt><dd>@machine.AveragePressureBar.ToString("0.0") bar</dd></div>
+            </dl>
+            <footer>
+                <span>@machine.Manufacturer, installed @machine.InstalledYear</span>
+                <span>Last seen @machine.LastSeenHumanized</span>
+            </footer>
+        </article>
+    }
+</section>
+
+<section class="csv-preview">
+    <h2>CSV preview from mocked sensor readings</h2>
+    <p>This preview exists to demonstrate that CsvHelper is used by the application itself.</p>
+    <pre>@Model.Dashboard.CsvPreview</pre>
+</section>
